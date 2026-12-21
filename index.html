@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InstaToDrive — Reel Download Control</title>
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --surface: #121826;
+      --surface-2: #182135;
+      --border: #233049;
+      --border-soft: #1c263b;
+      --text: #f1f5f9;
+      --text-dim: #94a3b8;
+      --text-muted: #64748b;
+      --accent-start: #f58529;
+      --accent-mid: #dd2a7b;
+      --accent-end: #8134af;
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.14);
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(900px 450px at 10% -10%, rgba(221, 42, 123, 0.12), transparent 60%),
+        radial-gradient(800px 450px at 95% 0%, rgba(56, 189, 248, 0.10), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-start), var(--accent-mid), var(--accent-end));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(221, 42, 123, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 12.5px;
+      color: var(--text-dim);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    button, .btn {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      text-decoration: none;
+    }
+
+    button:hover:not(:disabled), .btn:hover {
+      background: #1f2b44;
+      border-color: #324466;
+    }
+
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-start), var(--accent-mid), var(--accent-end));
+      border: none;
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(221, 42, 123, 0.3);
+      padding: 11px 20px;
+      font-size: 14px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      background: linear-gradient(135deg, var(--accent-start), var(--accent-mid), var(--accent-end));
+    }
+
+    .btn-danger {
+      background: var(--red-bg);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: var(--red);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(248, 113, 113, 0.24);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12.5px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card + .card { margin-top: 16px; }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Connect Panel */
+    .connect-box {
+      max-width: 560px;
+      margin: 28px auto;
+    }
+
+    .connect-box h2 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .connect-box p {
+      color: var(--text-dim);
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .step-list {
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+      color: var(--text-dim);
+    }
+
+    .step-list ol { padding-left: 18px; }
+    .step-list li { margin: 6px 0; }
+    .step-list strong { color: var(--text); }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], input[type="password"], input[type="number"], textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, textarea:focus { border-color: var(--blue); }
+
+    .form-row { margin-bottom: 14px; }
+
+    /* Account Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 145px;
+      padding: 11px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-dim);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-2);
+      border-color: var(--blue);
+      color: var(--text);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      background: var(--text-muted);
+    }
+
+    .dot.running {
+      background: var(--blue);
+      box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7);
+      animation: pulse 1.5s infinite;
+    }
+
+    .dot.queued {
+      background: var(--amber);
+      animation: pulse-amber 1.5s infinite;
+    }
+
+    .dot.success { background: var(--green); }
+    .dot.failed { background: var(--red); }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+
+    @keyframes pulse-amber {
+      0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(251, 191, 36, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+    }
+
+    /* Status Pill */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .pill.running { background: var(--blue-bg); color: var(--blue); }
+    .pill.queued { background: var(--amber-bg); color: var(--amber); }
+    .pill.success, .pill.completed, .pill.uploaded { background: var(--green-bg); color: var(--green); }
+    .pill.failed, .pill.failure { background: var(--red-bg); color: var(--red); }
+    .pill.idle, .pill.cancelled { background: rgba(148, 163, 184, 0.14); color: var(--text-dim); }
+
+    /* Live Hero */
+    .live-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .live-stage {
+      font-size: 17px;
+      font-weight: 700;
+      margin-top: 6px;
+      word-break: break-word;
+    }
+
+    .live-sub {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-top: 4px;
+      word-break: break-all;
+    }
+
+    .live-sub a { color: var(--blue); text-decoration: none; }
+    .live-sub a:hover { text-decoration: underline; }
+
+    /* Progress Bar */
+    .progress-wrap {
+      margin-top: 14px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-start), var(--accent-mid), var(--blue));
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .progress-fill.indeterminate {
+      width: 40% !important;
+      animation: slide 1.4s ease-in-out infinite;
+    }
+
+    @keyframes slide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(270%); }
+    }
+
+    /* Runner Steps */
+    .runner-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .step-chip {
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .step-chip.done { color: var(--green); border-color: rgba(52, 211, 153, 0.28); }
+    .step-chip.active { color: var(--blue); border-color: rgba(56, 189, 248, 0.45); background: var(--blue-bg); }
+    .step-chip.fail { color: var(--red); border-color: rgba(248, 113, 113, 0.35); }
+
+    /* Stat Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 28px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      margin-top: 5px;
+    }
+
+    .stat-pending .stat-num { color: var(--amber); }
+    .stat-done .stat-num { color: var(--green); }
+    .stat-failed .stat-num { color: var(--red); }
+
+    /* Controls */
+    .control-grid {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .count-picker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 7px 13px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip.selected {
+      background: var(--blue-bg);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .custom-count {
+      width: 68px !important;
+      padding: 7px 9px !important;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .add-links-wrap {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    /* Two-column lower section */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    /* Lists */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-row {
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .item-title a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .item-title a:hover { color: var(--blue); text-decoration: underline; }
+
+    .item-meta {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 3px;
+      word-break: break-word;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    /* Sub-tabs inside card */
+    .sub-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .sub-tab {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 7px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-dim);
+    }
+
+    .sub-tab.active {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      max-width: 360px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      font-size: 13.5px;
+      font-weight: 500;
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .toast.error { border-color: rgba(248, 113, 113, 0.5); color: #fecaca; }
+    .toast.success { border-color: rgba(52, 211, 153, 0.5); }
+
+    .hidden { display: none !important; }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+
+    .refresh-badge {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 780px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .stats-grid { gap: 8px; }
+      .stat-num { font-size: 23px; }
+      .control-grid { flex-direction: column; align-items: stretch; }
+      .action-buttons { width: 100%; }
+      .action-buttons button { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">▶</div>
+        <div>
+          <h1>InstaToDrive</h1>
+          <p id="repoSubtitle">Instagram Reels → Google Drive Control Panel</p>
+        </div>
+      </div>
+      <div class="header-actions" id="headerActions">
+        <span class="refresh-badge hidden" id="refreshInfo">Auto-refresh</span>
+        <button class="btn-sm hidden" id="refreshBtn" title="Refresh now">↻ Refresh</button>
+        <button class="btn-sm hidden" id="settingsBtn" title="Connection settings">⚙ Settings</button>
+      </div>
+    </header>
+
+    <!-- Connect / Settings Card -->
+    <section class="card connect-box" id="connectPanel">
+      <h2>Connect to GitHub</h2>
+      <p>Enter a GitHub token once to start downloads and track live progress on your private repository. Your token is saved only in this browser's local storage.</p>
+
+      <div class="step-list">
+        <ol>
+          <li>Click <a id="createTokenLink" href="https://github.com/settings/tokens/new?description=InstaToDrive+Dashboard&scopes=repo,workflow" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600;">Generate GitHub Token ↗</a> (pre-selects <strong>repo</strong> &amp; <strong>workflow</strong>).</li>
+          <li>Scroll down, click <strong>Generate token</strong>, copy it, and paste it below.</li>
+        </ol>
+      </div>
+
+      <div class="form-row">
+        <label for="repoInput">GitHub Repository (owner/repo)</label>
+        <input type="text" id="repoInput" value="mayurgb1/InstaToDrive" placeholder="owner/repo" />
+      </div>
+
+      <div class="form-row">
+        <label for="tokenInput">GitHub Personal Access Token</label>
+        <input type="password" id="tokenInput" placeholder="ghp_... or github_pat_..." autocomplete="off" />
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button class="btn-primary" id="connectBtn">Connect Dashboard</button>
+        <button class="btn-danger hidden" id="disconnectBtn">Disconnect / Clear Token</button>
+        <button class="hidden" id="cancelSettingsBtn">Cancel</button>
+      </div>
+      <p id="connectError" style="color:var(--red);font-size:13px;margin-top:10px;" class="hidden"></p>
+    </section>
+
+    <!-- Main Dashboard -->
+    <main id="dashboard" class="hidden">
+      <!-- Account Switcher -->
+      <div class="tabs">
+        <button class="tab-btn active" data-account="account1" id="tab-account1">
+          <span class="dot" id="dot-account1"></span>
+          Account 1
+        </button>
+        <button class="tab-btn" data-account="account2" id="tab-account2">
+          <span class="dot" id="dot-account2"></span>
+          Account 2
+        </button>
+      </div>
+
+      <!-- Live Running & Progress Hero -->
+      <section class="card" id="liveCard">
+        <div class="live-header">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="pill idle" id="livePill"><span class="dot" id="liveDot"></span><span id="livePillText">Idle</span></span>
+              <span class="refresh-badge" id="elapsedText"></span>
+            </div>
+            <div class="live-stage" id="liveStage">Ready to download</div>
+            <div class="live-sub" id="liveSub">Click Start Downloading or Sync Queue to load status from Google Drive.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn btn-sm hidden" id="openLogsLink" target="_blank" rel="noopener">View Logs ↗</a>
+            <button class="btn-danger btn-sm hidden" id="cancelRunBtn">■ Cancel Run</button>
+          </div>
+        </div>
+
+        <div class="progress-wrap" id="batchProgressWrap">
+          <div class="progress-meta">
+            <span id="progressLeft">Batch progress</span>
+            <span id="progressRight">0 / 0</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="runner-steps hidden" id="runnerSteps"></div>
+      </section>
+
+      <!-- Queue Counters -->
+      <section class="stats-grid">
+        <div class="stat-card stat-pending">
+          <div class="stat-num" id="statPending">—</div>
+          <div class="stat-label">Pending in Queue</div>
+        </div>
+        <div class="stat-card stat-done">
+          <div class="stat-num" id="statDone">—</div>
+          <div class="stat-label">Total Done</div>
+        </div>
+        <div class="stat-card stat-failed">
+          <div class="stat-num" id="statFailed">—</div>
+          <div class="stat-label">Failed</div>
+        </div>
+      </section>
+
+      <!-- Controls -->
+      <section class="card" style="margin-top:16px;">
+        <div class="card-title">
+          <span>Start Download</span>
+          <span class="mono" id="activeWorkflowLabel" style="color:var(--text-muted);">account1.yml</span>
+        </div>
+
+        <div class="control-grid">
+          <div>
+            <label style="margin-bottom:8px;">How many reels to download?</label>
+            <div class="count-picker" id="countPicker">
+              <button type="button" class="chip" data-count="1">1</button>
+              <button type="button" class="chip selected" data-count="3">3</button>
+              <button type="button" class="chip" data-count="5">5</button>
+              <button type="button" class="chip" data-count="10">10</button>
+              <button type="button" class="chip" data-count="all">All (max 20)</button>
+              <input type="number" class="custom-count" id="customCount" min="1" max="20" value="3" title="Custom reel count (1-20)" />
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <button class="btn-primary" id="startBtn">▶ Start Downloading</button>
+            <button id="syncBtn" title="Refresh pending/done counts from Google Drive without downloading">↻ Sync Queue</button>
+          </div>
+        </div>
+
+        <div class="add-links-wrap">
+          <label for="addUrlsInput">Optional: Add Instagram Reel links to Google Drive queue before running</label>
+          <textarea id="addUrlsInput" rows="2" placeholder="Paste one or more https://www.instagram.com/reel/... links (separated by spaces, commas, or new lines)"></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;">
+            <span style="font-size:12px;color:var(--text-muted);" id="addUrlsHint">Links added here are appended to Favourite Reels.txt automatically.</span>
+            <button class="btn-sm" id="addOnlyBtn">+ Add Links Only (No Download)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lower Details Grid -->
+      <div class="grid-2">
+        <!-- Activity & Pending Queue -->
+        <section class="card">
+          <div class="card-title">
+            <div class="sub-tabs">
+              <button class="sub-tab active" id="subtabRecent">Recent Uploads</button>
+              <button class="sub-tab" id="subtabPending">Up Next Queue</button>
+            </div>
+            <span class="mono" id="lastSyncedLabel" style="color:var(--text-muted);font-weight:500;text-transform:none;"></span>
+          </div>
+          <div class="item-list" id="recentList">
+            <div class="empty-state">No downloads tracked yet. Click <strong>Sync Queue</strong> or <strong>Start Downloading</strong>.</div>
+          </div>
+          <div class="item-list hidden" id="pendingList">
+            <div class="empty-state">No pending links synced yet.</div>
+          </div>
+        </section>
+
+        <!-- GitHub Actions Runs -->
+        <section class="card">
+          <div class="card-title">
+            <span>Recent Runs</span>
+            <a id="allActionsLink" href="#" target="_blank" rel="noopener" style="color:var(--blue);font-size:12px;text-decoration:none;text-transform:none;">Open Actions ↗</a>
+          </div>
+          <div class="item-list" id="runsList">
+            <div class="empty-state">Loading runs...</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ACCOUNTS = {
+      account1: { label: "Account 1", workflow: "account1.yml", statusPath: "status/account1.json" },
+      account2: { label: "Account 2", workflow: "account2.yml", statusPath: "status/account2.json" },
+    };
+
+    const STORAGE_TOKEN = "instatodrive_gh_token";
+    const STORAGE_REPO = "instatodrive_gh_repo";
+    const STATUS_BRANCH = "status";
+
+    const state = {
+      repo: localStorage.getItem(STORAGE_REPO) || "mayurgb1/InstaToDrive",
+      token: localStorage.getItem(STORAGE_TOKEN) || "",
+      activeAccount: "account1",
+      selectedCount: "3",
+      activeSubtab: "recent",
+      dispatchPendingUntil: { account1: 0, account2: 0 },
+      pollTimer: null,
+      tickTimer: null,
+      data: {
+        account1: { status: null, runs: [], activeJobs: [] },
+        account2: { status: null, runs: [], activeJobs: [] },
+      },
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg, type = "") {
+      const el = $("toast");
+      el.textContent = msg;
+      el.className = `toast show ${type}`;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 4000);
+    }
+
+    function decodeBase64Utf8(b64) {
+      const clean = b64.replace(/\s/g, "");
+      const bytes = Uint8Array.from(atob(clean), (c) => c.charCodeAt(0));
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+
+    function formatDuration(ms) {
+      if (!Number.isFinite(ms) || ms < 0) return "";
+      const sec = Math.floor(ms / 1000);
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      if (m >= 60) {
+        const h = Math.floor(m / 60);
+        return `${h}h ${m % 60}m`;
+      }
+      return m > 0 ? `${m}m ${String(s).padStart(2, "0")}s` : `${s}s`;
+    }
+
+    function formatRelative(iso) {
+      if (!iso) return "";
+      const diff = Date.now() - new Date(iso).getTime();
+      if (!Number.isFinite(diff)) return "";
+      if (diff < 60_000) return `${Math.max(1, Math.floor(diff / 1000))}s ago`;
+      if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`;
+      if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`;
+      return new Date(iso).toLocaleDateString();
+    }
+
+    function shortReelLabel(url) {
+      if (!url) return "";
+      const m = url.match(/\/(reel|reels|p)\/([A-Za-z0-9_-]+)/);
+      return m ? `/${m[1]}/${m[2]}` : url;
+    }
+
+    async function ghFetch(path, { method = "GET", body = null, allow404 = false } = {}) {
+      const sep = path.includes("?") ? "&" : "?";
+      const url = method === "GET"
+        ? `https://api.github.com${path}${sep}_ts=${Date.now()}`
+        : `https://api.github.com${path}`;
+      const headers = {
+        Authorization: `Bearer ${state.token}`,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+      };
+      if (body !== null) headers["Content-Type"] = "application/json";
+
+      const resp = await fetch(url, {
+        method,
+        headers,
+        body: body !== null ? JSON.stringify(body) : undefined,
+      });
+
+      if (allow404 && resp.status === 404) return null;
+      if (resp.status === 204) return {};
+
+      const text = await resp.text();
+      let parsed = {};
+      try { parsed = text ? JSON.parse(text) : {}; } catch { parsed = { message: text }; }
+
+      if (!resp.ok) {
+        const msg = parsed.message || `GitHub API error (${resp.status})`;
+        const err = new Error(msg);
+        err.status = resp.status;
+        throw err;
+      }
+      return parsed;
+    }
+
+    async function fetchAccountData(acctKey) {
+      const cfg = ACCOUNTS[acctKey];
+      const [runsResp, statusResp] = await Promise.all([
+        ghFetch(`/repos/${state.repo}/actions/workflows/${cfg.workflow}/runs?per_page=10`, { allow404: true }),
+        ghFetch(`/repos/${state.repo}/contents/${cfg.statusPath}?ref=${STATUS_BRANCH}`, { allow404: true }),
+      ]);
+
+      const runs = runsResp?.workflow_runs || [];
+      let statusJson = null;
+      if (statusResp && statusResp.content) {
+        try {
+          statusJson = JSON.parse(decodeBase64Utf8(statusResp.content));
+        } catch {
+          statusJson = null;
+        }
+      }
+
+      const activeRun = runs.find((r) => r.status === "in_progress" || r.status === "queued" || r.status === "waiting");
+      if (activeRun) state.dispatchPendingUntil[acctKey] = 0;
+      let activeJobs = [];
+      if (activeRun) {
+        const jobsResp = await ghFetch(`/repos/${state.repo}/actions/runs/${activeRun.id}/jobs`, { allow404: true });
+        activeJobs = jobsResp?.jobs || [];
+      }
+
+      state.data[acctKey] = { status: statusJson, runs, activeJobs };
+    }
+
+    async function refreshAll(silent = false) {
+      if (!state.token) return;
+      if (!silent) $("refreshBtn").disabled = true;
+      try {
+        await Promise.all([fetchAccountData("account1"), fetchAccountData("account2")]);
+        render();
+        scheduleNextPoll();
+      } catch (err) {
+        if (err.status === 401 || err.status === 403) {
+          showToast(`GitHub auth error: ${err.message}`, "error");
+        } else if (!silent) {
+          showToast(`Refresh failed: ${err.message}`, "error");
+        }
+        scheduleNextPoll(15_000);
+      } finally {
+        $("refreshBtn").disabled = false;
+      }
+    }
+
+    function hasAnyActiveRun() {
+      const now = Date.now();
+      if (now < state.dispatchPendingUntil.account1 || now < state.dispatchPendingUntil.account2) return true;
+      return ["account1", "account2"].some((k) =>
+        (state.data[k].runs || []).some((r) => r.status === "in_progress" || r.status === "queued" || r.status === "waiting")
+      );
+    }
+
+    function scheduleNextPoll(overrideMs = null) {
+      clearTimeout(state.pollTimer);
+      const now = Date.now();
+      const awaitingDispatch = now < state.dispatchPendingUntil.account1 || now < state.dispatchPendingUntil.account2;
+      const isFast = hasAnyActiveRun();
+      const delay = overrideMs ?? (awaitingDispatch ? 3000 : isFast ? 5000 : 20000);
+      $("refreshInfo").textContent = isFast ? "Live · 5s poll" : "Idle · 20s poll";
+      state.pollTimer = setTimeout(() => refreshAll(true), delay);
+    }
+
+    function renderAccountDots() {
+      for (const k of ["account1", "account2"]) {
+        const runs = state.data[k].runs || [];
+        const active = runs.find((r) => r.status === "in_progress" || r.status === "queued" || r.status === "waiting");
+        const dot = $(`dot-${k}`);
+        dot.className = "dot";
+        if (active) {
+          dot.classList.add(active.status === "queued" || active.status === "waiting" ? "queued" : "running");
+        } else if (runs[0]?.conclusion === "success") {
+          dot.classList.add("success");
+        } else if (runs[0]?.conclusion === "failure") {
+          dot.classList.add("failed");
+        }
+      }
+    }
+
+    function render() {
+      renderAccountDots();
+
+      const acctKey = state.activeAccount;
+      const cfg = ACCOUNTS[acctKey];
+      const { status, runs, activeJobs } = state.data[acctKey];
+
+      $("activeWorkflowLabel").textContent = cfg.workflow;
+      $("allActionsLink").href = `https://github.com/${state.repo}/actions/workflows/${cfg.workflow}`;
+
+      const activeRun = runs.find((r) => r.status === "in_progress" || r.status === "queued" || r.status === "waiting");
+      const latestRun = runs[0] || null;
+
+      // Determine live state combining GitHub Actions run + real-time Python status JSON
+      const statusMatchesActive = Boolean(activeRun && status && String(status.run_id) === String(activeRun.id));
+      const waitingForDispatch = !activeRun && Date.now() < state.dispatchPendingUntil[acctKey];
+
+      let pillClass = "idle";
+      let pillText = "Idle";
+      let dotClass = "dot";
+      let stageText = "Ready to download";
+      let subHtml = "Click <strong>Start Downloading</strong> or <strong>Sync Queue</strong> to refresh counts from Google Drive.";
+      let progressPct = 0;
+      let progressLeft = "Batch progress";
+      let progressRight = "—";
+      let indeterminate = false;
+
+      if (waitingForDispatch) {
+        pillClass = "queued";
+        pillText = "Starting...";
+        dotClass = "dot queued";
+        stageText = "Dispatching GitHub Actions workflow...";
+        subHtml = "Waiting for GitHub to queue the runner (usually 3–8 seconds).";
+        indeterminate = true;
+        progressLeft = "Starting run";
+        progressRight = "Queued";
+      } else if (activeRun) {
+        const isQueued = activeRun.status === "queued" || activeRun.status === "waiting";
+        pillClass = isQueued ? "queued" : "running";
+        pillText = isQueued ? "Queued" : "Running";
+        dotClass = isQueued ? "dot queued" : "dot running";
+
+        const job = activeJobs[0];
+        const activeStep = job?.steps?.find((s) => s.status === "in_progress");
+
+        if (statusMatchesActive) {
+          stageText = status.current_step || "Processing reels...";
+          subHtml = status.current_url
+            ? `Current reel: <a href="${escapeHtml(status.current_url)}" target="_blank" rel="noopener">${escapeHtml(status.current_url)}</a>`
+            : `Run #${escapeHtml(activeRun.run_number)} · Updated ${escapeHtml(formatRelative(status.updated_at))}`;
+
+          const target = Number(status.batch_target) || 0;
+          const done = Number(status.batch_completed) || 0;
+          if (target > 0) {
+            progressPct = Math.min(100, Math.round((done / target) * 100));
+            progressLeft = `Current batch (${done} of ${target} uploaded${status.batch_failed ? `, ${status.batch_failed} failed` : ""})`;
+            progressRight = `${progressPct}%`;
+          } else {
+            indeterminate = true;
+            progressLeft = "Syncing queue";
+            progressRight = "In progress";
+          }
+        } else {
+          stageText = isQueued
+            ? "Waiting for a GitHub runner..."
+            : activeStep
+              ? `Runner step: ${activeStep.name}`
+              : "Setting up GitHub Actions runner...";
+          subHtml = `Run #${escapeHtml(activeRun.run_number)} started ${escapeHtml(formatRelative(activeRun.created_at))}`;
+          indeterminate = true;
+          progressLeft = "Preparing environment";
+          progressRight = "Starting";
+        }
+      } else if (status) {
+        if (status.state === "completed") {
+          pillClass = "completed";
+          pillText = "Completed";
+          dotClass = "dot success";
+        } else if (status.state === "failed") {
+          pillClass = "failed";
+          pillText = "Failed";
+          dotClass = "dot failed";
+        } else {
+          pillClass = "idle";
+          pillText = "Idle";
+          dotClass = "dot";
+        }
+        stageText = status.current_step || "Ready";
+        subHtml = status.last_error
+          ? `<span style="color:var(--red)">Last error: ${escapeHtml(status.last_error)}</span>`
+          : `Last updated ${escapeHtml(formatRelative(status.updated_at))}`;
+
+        const pending = status.queue?.pending ?? 0;
+        const done = status.queue?.done ?? 0;
+        const total = pending + done;
+        if (total > 0) {
+          progressPct = Math.round((done / total) * 100);
+          progressLeft = `Overall Drive queue (${done} done of ${total} total)`;
+          progressRight = `${progressPct}%`;
+        } else {
+          progressLeft = "Overall Drive queue";
+          progressRight = "0%";
+        }
+      } else if (latestRun) {
+        const conc = latestRun.conclusion || latestRun.status;
+        pillClass = conc === "success" ? "completed" : conc === "failure" ? "failed" : "idle";
+        pillText = conc;
+        dotClass = conc === "success" ? "dot success" : conc === "failure" ? "dot failed" : "dot";
+        stageText = `Last run #${latestRun.run_number} ${conc}`;
+        subHtml = `Finished ${escapeHtml(formatRelative(latestRun.updated_at))}. Click <strong>Sync Queue</strong> to load pending/done counts.`;
+      }
+
+      $("livePill").className = `pill ${pillClass}`;
+      $("liveDot").className = dotClass;
+      $("livePillText").textContent = pillText;
+      $("liveStage").textContent = stageText;
+      $("liveSub").innerHTML = subHtml;
+
+      $("progressLeft").textContent = progressLeft;
+      $("progressRight").textContent = progressRight;
+      $("progressFill").className = indeterminate ? "progress-fill indeterminate" : "progress-fill";
+      if (!indeterminate) $("progressFill").style.width = `${progressPct}%`;
+
+      // Logs & Cancel buttons
+      const targetRunForLink = activeRun || latestRun;
+      if (targetRunForLink) {
+        $("openLogsLink").href = targetRunForLink.html_url;
+        $("openLogsLink").classList.remove("hidden");
+      } else {
+        $("openLogsLink").classList.add("hidden");
+      }
+
+      if (activeRun) {
+        $("cancelRunBtn").classList.remove("hidden");
+        $("cancelRunBtn").dataset.runId = activeRun.id;
+      } else {
+        $("cancelRunBtn").classList.add("hidden");
+      }
+
+      // Runner steps chips
+      const stepsEl = $("runnerSteps");
+      const steps = activeJobs[0]?.steps?.filter((s) => !s.name.startsWith("Post ") && s.name !== "Complete job" && s.name !== "Set up job") || [];
+      if (activeRun && steps.length) {
+        stepsEl.classList.remove("hidden");
+        stepsEl.innerHTML = steps.map((s) => {
+          let cls = "";
+          let icon = "○";
+          if (s.status === "completed") {
+            if (s.conclusion === "success") { cls = "done"; icon = "✓"; }
+            else if (s.conclusion === "skipped") { cls = ""; icon = "–"; }
+            else { cls = "fail"; icon = "✕"; }
+          } else if (s.status === "in_progress") {
+            cls = "active"; icon = "●";
+          }
+          return `<span class="step-chip ${cls}">${icon} ${escapeHtml(s.name)}</span>`;
+        }).join("");
+      } else {
+        stepsEl.classList.add("hidden");
+      }
+
+      // Elapsed ticker
+      updateElapsed(activeRun);
+
+      // Stats
+      $("statPending").textContent = status?.queue?.pending ?? "—";
+      $("statDone").textContent = status?.queue?.done ?? "—";
+      $("statFailed").textContent = status?.queue?.failed ?? "—";
+      $("lastSyncedLabel").textContent = status?.updated_at ? `Synced ${formatRelative(status.updated_at)}` : "";
+
+      // Recent Uploads
+      const recent = status?.recent_items || [];
+      if (recent.length) {
+        $("recentList").innerHTML = recent.map((item) => {
+          const isOk = item.status === "uploaded";
+          const title = item.filename || shortReelLabel(item.url) || "Reel";
+          return `
+            <div class="item-row">
+              <div class="item-main">
+                <div class="item-title">
+                  ${item.url ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">${escapeHtml(title)}</a>` : escapeHtml(title)}
+                </div>
+                <div class="item-meta">${escapeHtml(item.detail || "")}${item.timestamp ? ` · ${escapeHtml(item.timestamp)}` : ""}</div>
+              </div>
+              <span class="pill ${isOk ? "uploaded" : "failed"}">${isOk ? "Done" : "Failed"}</span>
+            </div>
+          `;
+        }).join("");
+      } else {
+        $("recentList").innerHTML = `<div class="empty-state">No uploads recorded yet. Click <strong>Start Downloading</strong> to begin.</div>`;
+      }
+
+      // Up Next Pending Queue
+      const pending = status?.pending_preview || [];
+      if (pending.length) {
+        const extra = (status?.queue?.pending || pending.length) - pending.length;
+        $("pendingList").innerHTML = pending.map((url, idx) => `
+          <div class="item-row">
+            <div class="item-main">
+              <div class="item-title"><a href="${escapeHtml(url)}" target="_blank" rel="noopener">#${idx + 1} · ${escapeHtml(shortReelLabel(url))}</a></div>
+              <div class="item-meta">${escapeHtml(url)}</div>
+            </div>
+            <span class="pill queued">Pending</span>
+          </div>
+        `).join("") + (extra > 0 ? `<div class="empty-state" style="padding:10px;">+ ${extra} more pending link${extra === 1 ? "" : "s"} in Favourite Reels.txt</div>` : "");
+      } else {
+        $("pendingList").innerHTML = `<div class="empty-state">${status ? "No pending links in Favourite Reels.txt." : "Click <strong>Sync Queue</strong> to preview pending links."}</div>`;
+      }
+
+      // Recent GitHub Actions Runs
+      if (runs.length) {
+        $("runsList").innerHTML = runs.map((r) => {
+          const st = r.status === "completed" ? (r.conclusion || "completed") : r.status;
+          const pillCls = st === "success" ? "completed" : st === "in_progress" ? "running" : st === "queued" || st === "waiting" ? "queued" : st === "failure" ? "failed" : "cancelled";
+          const durMs = r.status === "completed"
+            ? new Date(r.updated_at).getTime() - new Date(r.run_started_at || r.created_at).getTime()
+            : Date.now() - new Date(r.run_started_at || r.created_at).getTime();
+          return `
+            <div class="item-row">
+              <div class="item-main">
+                <div class="item-title"><a href="${escapeHtml(r.html_url)}" target="_blank" rel="noopener">Run #${escapeHtml(r.run_number)}</a></div>
+                <div class="item-meta">${escapeHtml(formatRelative(r.created_at))}${durMs > 0 ? ` · ${escapeHtml(formatDuration(durMs))}` : ""} · ${escapeHtml(r.event)}</div>
+              </div>
+              <span class="pill ${pillCls}">${escapeHtml(st.replace("_", " "))}</span>
+            </div>
+          `;
+        }).join("");
+      } else {
+        $("runsList").innerHTML = `<div class="empty-state">No workflow runs yet for ${escapeHtml(cfg.label)}.</div>`;
+      }
+    }
+
+    function updateElapsed(activeRun) {
+      if (!activeRun) {
+        $("elapsedText").textContent = "";
+        return;
+      }
+      const startMs = new Date(activeRun.run_started_at || activeRun.created_at).getTime();
+      $("elapsedText").textContent = `Elapsed ${formatDuration(Date.now() - startMs)}`;
+    }
+
+    function parseAndValidateAddUrls() {
+      const raw = $("addUrlsInput").value.trim();
+      if (!raw) return { valid: [], invalid: [] };
+      const tokens = raw.split(/[\s,]+/).map((t) => t.trim()).filter(Boolean);
+      const valid = [];
+      const invalid = [];
+      const re = /^https:\/\/(www\.)?instagram\.com\/(reel|reels|p)\/[A-Za-z0-9_-]+\/?(\?.*)?$/i;
+      for (const tok of tokens) {
+        if (re.test(tok)) {
+          valid.push(tok.split("?")[0]);
+        } else {
+          invalid.push(tok);
+        }
+      }
+      return { valid, invalid };
+    }
+
+    async function triggerWorkflow({ syncOnly = false, requireUrls = false } = {}) {
+      const cfg = ACCOUNTS[state.activeAccount];
+      const { valid, invalid } = parseAndValidateAddUrls();
+
+      if (invalid.length) {
+        showToast(`Invalid Instagram Reel URL: ${invalid[0]}`, "error");
+        return;
+      }
+      if (requireUrls && !valid.length) {
+        showToast("Paste at least one Instagram Reel URL first.", "error");
+        return;
+      }
+
+      const countVal = state.selectedCount === "all"
+        ? "all"
+        : String(Math.max(1, Math.min(20, parseInt($("customCount").value, 10) || 1)));
+
+      $("startBtn").disabled = true;
+      $("syncBtn").disabled = true;
+      $("addOnlyBtn").disabled = true;
+
+      try {
+        await ghFetch(`/repos/${state.repo}/actions/workflows/${cfg.workflow}/dispatches`, {
+          method: "POST",
+          body: {
+            ref: "main",
+            inputs: {
+              count: countVal,
+              sync_only: Boolean(syncOnly),
+              add_urls: valid.join(" "),
+            },
+          },
+        });
+
+        if (valid.length) $("addUrlsInput").value = "";
+        state.dispatchPendingUntil[state.activeAccount] = Date.now() + 25_000;
+        showToast(
+          syncOnly
+            ? (valid.length ? `Adding ${valid.length} link(s) & syncing ${cfg.label}...` : `Syncing ${cfg.label} queue from Drive...`)
+            : `Started ${cfg.label} download (${countVal === "all" ? "all pending" : countVal + " reel" + (countVal === "1" ? "" : "s")})!`,
+          "success"
+        );
+        render();
+        setTimeout(() => refreshAll(true), 2500);
+      } catch (err) {
+        showToast(`Failed to start: ${err.message}`, "error");
+      } finally {
+        $("startBtn").disabled = false;
+        $("syncBtn").disabled = false;
+        $("addOnlyBtn").disabled = false;
+      }
+    }
+
+    async function cancelActiveRun() {
+      const runId = $("cancelRunBtn").dataset.runId;
+      if (!runId) return;
+      $("cancelRunBtn").disabled = true;
+      try {
+        await ghFetch(`/repos/${state.repo}/actions/runs/${runId}/cancel`, { method: "POST" });
+        showToast("Cancellation requested.", "success");
+        setTimeout(() => refreshAll(true), 2000);
+      } catch (err) {
+        showToast(`Cancel failed: ${err.message}`, "error");
+      } finally {
+        $("cancelRunBtn").disabled = false;
+      }
+    }
+
+    function showConnectedUI() {
+      $("connectPanel").classList.add("hidden");
+      $("dashboard").classList.remove("hidden");
+      $("refreshBtn").classList.remove("hidden");
+      $("settingsBtn").classList.remove("hidden");
+      $("refreshInfo").classList.remove("hidden");
+      $("repoSubtitle").textContent = `${state.repo} · Live Control & Progress`;
+      refreshAll();
+    }
+
+    function showConnectUI(isEditing = false) {
+      $("repoInput").value = state.repo;
+      $("tokenInput").value = "";
+      $("connectError").classList.add("hidden");
+      $("disconnectBtn").classList.toggle("hidden", !state.token);
+      $("cancelSettingsBtn").classList.toggle("hidden", !isEditing);
+      $("connectPanel").classList.remove("hidden");
+      $("dashboard").classList.add("hidden");
+    }
+
+    // Event bindings
+    $("connectBtn").addEventListener("click", async () => {
+      const repo = $("repoInput").value.trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\/+$/, "");
+      const token = $("tokenInput").value.trim() || state.token;
+      $("connectError").classList.add("hidden");
+
+      if (!repo || !repo.includes("/")) {
+        $("connectError").textContent = "Enter repository as owner/repo (e.g. mayurgb1/InstaToDrive).";
+        $("connectError").classList.remove("hidden");
+        return;
+      }
+      if (!token) {
+        $("connectError").textContent = "Please paste your GitHub Personal Access Token.";
+        $("connectError").classList.remove("hidden");
+        return;
+      }
+
+      $("connectBtn").disabled = true;
+      const prevRepo = state.repo;
+      const prevToken = state.token;
+      state.repo = repo;
+      state.token = token;
+
+      try {
+        await ghFetch(`/repos/${repo}`);
+        localStorage.setItem(STORAGE_REPO, repo);
+        localStorage.setItem(STORAGE_TOKEN, token);
+        showToast("Connected to GitHub!", "success");
+        showConnectedUI();
+      } catch (err) {
+        state.repo = prevRepo;
+        state.token = prevToken;
+        $("connectError").textContent = `Could not access ${repo}: ${err.message}. Check that the token has 'repo' and 'workflow' scopes.`;
+        $("connectError").classList.remove("hidden");
+      } finally {
+        $("connectBtn").disabled = false;
+      }
+    });
+
+    $("disconnectBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_TOKEN);
+      state.token = "";
+      clearTimeout(state.pollTimer);
+      $("refreshBtn").classList.add("hidden");
+      $("settingsBtn").classList.add("hidden");
+      $("refreshInfo").classList.add("hidden");
+      showConnectUI(false);
+      showToast("Token cleared from this browser.");
+    });
+
+    $("cancelSettingsBtn").addEventListener("click", () => showConnectedUI());
+    $("settingsBtn").addEventListener("click", () => showConnectUI(true));
+    $("refreshBtn").addEventListener("click", () => refreshAll(false));
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.activeAccount = btn.dataset.account;
+        render();
+      });
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach((c) => c.classList.remove("selected"));
+        chip.classList.add("selected");
+        state.selectedCount = chip.dataset.count;
+        if (state.selectedCount !== "all") {
+          $("customCount").value = state.selectedCount;
+        }
+      });
+    });
+
+    $("customCount").addEventListener("input", () => {
+      const val = $("customCount").value.trim();
+      state.selectedCount = val || "1";
+      document.querySelectorAll(".chip").forEach((c) => {
+        c.classList.toggle("selected", c.dataset.count === val);
+      });
+    });
+
+    $("startBtn").addEventListener("click", () => triggerWorkflow({ syncOnly: false }));
+    $("syncBtn").addEventListener("click", () => triggerWorkflow({ syncOnly: true }));
+    $("addOnlyBtn").addEventListener("click", () => triggerWorkflow({ syncOnly: true, requireUrls: true }));
+    $("cancelRunBtn").addEventListener("click", cancelActiveRun);
+
+    $("subtabRecent").addEventListener("click", () => {
+      $("subtabRecent").classList.add("active");
+      $("subtabPending").classList.remove("active");
+      $("recentList").classList.remove("hidden");
+      $("pendingList").classList.add("hidden");
+    });
+
+    $("subtabPending").addEventListener("click", () => {
+      $("subtabPending").classList.add("active");
+      $("subtabRecent").classList.remove("active");
+      $("pendingList").classList.remove("hidden");
+      $("recentList").classList.add("hidden");
+    });
+
+    // Live 1-second elapsed timer tick
+    state.tickTimer = setInterval(() => {
+      if (!state.token) return;
+      const runs = state.data[state.activeAccount]?.runs || [];
+      const activeRun = runs.find((r) => r.status === "in_progress" || r.status === "queued" || r.status === "waiting");
+      if (activeRun) updateElapsed(activeRun);
+    }, 1000);
+
+    // Boot
+    if (state.token) {
+      showConnectedUI();
+    } else {
+      showConnectUI(false);
+    }
+  </script>
+</body>
+</html>
