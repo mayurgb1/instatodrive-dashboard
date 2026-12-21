@@ -689,19 +689,22 @@
 
         <div class="steps-trace hidden" id="stepsTrace"></div>
 
-        <div class="counts-strip">
-          <div class="count-cell">
-            <span class="count-num" id="numPending">—</span>
-            <span class="count-lbl">pending in Drive</span>
+        <div class="counts-strip" style="align-items:center;justify-content:space-between;">
+          <div style="display:flex;gap:28px;flex-wrap:wrap;">
+            <div class="count-cell">
+              <span class="count-num" id="numPending">—</span>
+              <span class="count-lbl">links in Favourite Reels.txt</span>
+            </div>
+            <div class="count-cell">
+              <span class="count-num" id="numDone">—</span>
+              <span class="count-lbl">done</span>
+            </div>
+            <div class="count-cell">
+              <span class="count-num" id="numFailed">—</span>
+              <span class="count-lbl">failed</span>
+            </div>
           </div>
-          <div class="count-cell">
-            <span class="count-num" id="numDone">—</span>
-            <span class="count-lbl">done</span>
-          </div>
-          <div class="count-cell">
-            <span class="count-num" id="numFailed">—</span>
-            <span class="count-lbl">failed</span>
-          </div>
+          <button class="btn btn-sm" id="recountBtn" title="Re-read Favourite Reels.txt from Google Drive (~15s)">↻ Recount links</button>
         </div>
       </section>
 
@@ -1209,6 +1212,7 @@
 
       $("startBtn").disabled = true;
       $("syncBtn").disabled = true;
+      $("recountBtn").disabled = true;
       $("addOnlyBtn").disabled = true;
       setBannerError(null);
 
@@ -1239,6 +1243,7 @@
       } finally {
         $("startBtn").disabled = false;
         $("syncBtn").disabled = false;
+        $("recountBtn").disabled = false;
         $("addOnlyBtn").disabled = false;
       }
     }
@@ -1358,6 +1363,7 @@
 
     $("startBtn").addEventListener("click", () => dispatch({ syncOnly: false }));
     $("syncBtn").addEventListener("click", () => dispatch({ syncOnly: true }));
+    $("recountBtn").addEventListener("click", () => dispatch({ syncOnly: true }));
     $("addOnlyBtn").addEventListener("click", () => dispatch({ syncOnly: true, requireUrls: true }));
     $("cancelBtn").addEventListener("click", cancelRun);
 
