@@ -690,7 +690,11 @@
         <div class="steps-trace hidden" id="stepsTrace"></div>
 
         <div class="counts-strip" style="align-items:center;justify-content:space-between;">
-          <div style="display:flex;gap:28px;flex-wrap:wrap;">
+          <div style="display:flex;gap:24px;flex-wrap:wrap;">
+            <div class="count-cell">
+              <span class="count-num" id="numReady">—</span>
+              <span class="count-lbl" id="lblReady">ready in Drive</span>
+            </div>
             <div class="count-cell">
               <span class="count-num" id="numPending">—</span>
               <span class="count-lbl">links in Favourite Reels.txt</span>
@@ -704,7 +708,7 @@
               <span class="count-lbl">failed</span>
             </div>
           </div>
-          <button class="btn btn-sm" id="recountBtn" title="Re-read Favourite Reels.txt from Google Drive (~15s)">↻ Recount links</button>
+          <button class="btn btn-sm" id="recountBtn" title="Re-read Drive videos &amp; Favourite Reels.txt (~15s)">↻ Recount</button>
         </div>
       </section>
 
@@ -714,14 +718,14 @@
           <div class="picker-group">
             <span class="picker-label">Download</span>
             <div class="seg" id="countSeg">
+              <button type="button" data-count="auto" class="selected" title="Top up Drive to 5 ready videos">Auto</button>
               <button type="button" data-count="1">1</button>
-              <button type="button" data-count="3" class="selected">3</button>
+              <button type="button" data-count="3">3</button>
               <button type="button" data-count="5">5</button>
               <button type="button" data-count="10">10</button>
-              <button type="button" data-count="all">All</button>
             </div>
-            <input type="number" class="num-input" id="customCount" min="1" max="20" value="3" title="Custom count (1–20)" />
-            <span class="picker-label" style="margin-left:2px;">reels</span>
+            <input type="number" class="num-input" id="customCount" min="1" max="20" placeholder="#" title="Custom count (1–20)" />
+            <span class="picker-label" style="margin-left:2px;" id="countHint">top up to 5 ready</span>
           </div>
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -775,7 +779,7 @@
       repo: localStorage.getItem(STORAGE_REPO) || "mayurgb1/InstaToDrive",
       token: localStorage.getItem(STORAGE_TOKEN) || "",
       account: "account1",
-      count: "3",
+      count: "auto",
       view: "queue",
       dispatchUntil: { account1: 0, account2: 0 },
       lastStatusSha: null,
@@ -1111,9 +1115,16 @@
       updateElapsed(activeRun);
 
       // Counts
+      const ready = status?.queue?.ready_mp4s;
+      const bufSize = status?.queue?.buffer_size ?? 5;
+      $("numReady").textContent = ready !== undefined && ready !== null ? `${ready}/${bufSize}` : "—";
+      $("lblReady").textContent = "ready in Drive";
       $("numPending").textContent = status?.queue?.pending ?? "—";
       $("numDone").textContent = status?.queue?.done ?? "—";
       $("numFailed").textContent = status?.queue?.failed ?? "—";
+      if (app.count === "auto") {
+        $("countHint").textContent = `top up to ${bufSize} ready`;
+      }
 
       // Pane: Up next queue
       const pendingList = status?.pending_preview || [];
@@ -1206,9 +1217,11 @@
         return;
       }
 
-      const countVal = app.count === "all"
-        ? "all"
-        : String(Math.max(1, Math.min(20, parseInt($("customCount").value, 10) || 1)));
+      const countVal = app.count === "auto"
+        ? "auto"
+        : app.count === "all"
+          ? "all"
+          : String(Math.max(1, Math.min(20, parseInt($("customCount").value || app.count, 10) || 1)));
 
       $("startBtn").disabled = true;
       $("syncBtn").disabled = true;
@@ -1235,7 +1248,13 @@
           $("addDrawer").open = false;
         }
         app.dispatchUntil[app.account] = Date.now() + 25_000;
-        toast(syncOnly ? `Syncing ${cfg.label}…` : `Started ${cfg.label} (${countVal === "all" ? "all" : countVal + " reels"})`);
+        toast(
+          syncOnly
+            ? `Recounting ${cfg.label}…`
+            : countVal === "auto"
+              ? `Started ${cfg.label} (auto buffer top-up)`
+              : `Started ${cfg.label} (${countVal === "all" ? "all" : countVal + " reels"})`
+        );
         render();
         schedulePoll(2500);
       } catch (err) {
@@ -1338,15 +1357,23 @@
         document.querySelectorAll("#countSeg button").forEach((b) => b.classList.remove("selected"));
         btn.classList.add("selected");
         app.count = btn.dataset.count;
-        if (app.count !== "all") $("customCount").value = app.count;
+        if (app.count === "auto") {
+          $("customCount").value = "";
+          const buf = app.statusCache[app.account]?.queue?.buffer_size ?? 5;
+          $("countHint").textContent = `top up to ${buf} ready`;
+        } else {
+          $("customCount").value = app.count;
+          $("countHint").textContent = app.count === "1" ? "reel" : "reels";
+        }
       });
     });
 
     $("customCount").addEventListener("input", () => {
       const v = $("customCount").value.trim();
-      app.count = v || "1";
+      app.count = v || "auto";
+      $("countHint").textContent = v ? (v === "1" ? "reel" : "reels") : "top up to 5 ready";
       document.querySelectorAll("#countSeg button").forEach((b) => {
-        b.classList.toggle("selected", b.dataset.count === v);
+        b.classList.toggle("selected", b.dataset.count === app.count);
       });
     });
 
